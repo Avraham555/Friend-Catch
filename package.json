@@ -20,6 +20,7 @@
     "protobufjs@7.6.6": true
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^9.2.1"
   }
 }

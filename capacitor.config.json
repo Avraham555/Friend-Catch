@@ -1,6 +1,6 @@
 {
   "appId": "com.ryadom.app",
-  "appName": "Ryadom",
+  "appName": "Friend Catch",
   "webDir": "www",
   "android": {
     "useLegacyBridge": true
