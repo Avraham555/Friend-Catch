@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "49616659613",
+    "firebase_url": "https://friend-catch-default-rtdb.firebaseio.com",
+    "project_id": "friend-catch",
+    "storage_bucket": "friend-catch.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:49616659613:android:88f3128f5b336d1f4ba074",
+        "android_client_info": {
+          "package_name": "com.ryadom.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "49616659613-9ngcfjsdekucrorh62h8efq9srgce0l3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ryadom.app",
+            "certificate_hash": "49e37e68bf9cf4e42352d41d21912c60c86b99d7"
+          }
+        },
+        {
+          "client_id": "49616659613-tdllm6qsn4e22pj47f3r5h2vocaksdek.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmAg8phvJRQfCzjgnIzXK62WKL_4ulHiU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "49616659613-tdllm6qsn4e22pj47f3r5h2vocaksdek.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

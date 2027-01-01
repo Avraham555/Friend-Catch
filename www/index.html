@@ -193,6 +193,7 @@ body.moving :is(.map-status,.map-info-card,.map-actions button,.bottom-nav,.topb
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" defer></script>
+  <script src="firebase-native.js"></script>
   <script>
   'use strict';
   // ─────────────────────────────────────────────────────────────────────
@@ -288,13 +289,20 @@ body.moving :is(.map-status,.map-info-card,.map-actions button,.bottom-nav,.topb
     }finally{$('authSubmit').disabled=false;}
   }
   async function signInGoogle(){
-    if(state.googleBusy)return;state.googleBusy=true;
+    if(state.googleBusy)return;
+    state.googleBusy=true;
     try{
-      if(window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.FirebaseAuthentication?.signInWithGoogle){
-        const result=await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
+      if(window.Capacitor?.isNativePlatform?.()){
+        const nativeAuth=window.FirebaseAuthentication;
+        if(!nativeAuth?.signInWithGoogle){
+          throw new Error('Нативный Google Auth не зарегистрирован. Проверь firebase-native.js и Capacitor plugin.');
+        }
+        const result=await nativeAuth.signInWithGoogle();
         const idToken=result?.credential?.idToken||result?.idToken;
         const accessToken=result?.credential?.accessToken||result?.accessToken;
-        if(!idToken&&!accessToken)throw new Error('Google plugin не вернул токен. Проверь Firebase Authentication plugin в Capacitor.');
+        if(!idToken&&!accessToken){
+          throw new Error('Google plugin не вернул токен.');
+        }
         const credential=firebase.auth.GoogleAuthProvider.credential(idToken,accessToken);
         await auth.signInWithCredential(credential);
       }else{
@@ -302,9 +310,15 @@ body.moving :is(.map-status,.map-info-card,.map-actions button,.bottom-nav,.topb
       }
     }catch(error){
       if(error.code==='auth/cancelled-popup-request')return;
-      const messages={'auth/unauthorized-domain':'Добавь домен сайта в Firebase → Authentication → Settings → Authorized domains.','auth/popup-closed-by-user':'Окно входа закрыто.','auth/account-exists-with-different-credential':'Для этого аккаунта уже используется другой способ входа.'};
+      const messages={
+        'auth/unauthorized-domain':'Добавь домен сайта в Firebase → Authentication → Settings → Authorized domains.',
+        'auth/popup-closed-by-user':'Окно входа закрыто.',
+        'auth/account-exists-with-different-credential':'Для этого аккаунта уже используется другой способ входа.'
+      };
       setMessage('authMsg',messages[error.code]||('Ошибка Google: '+(error.message||error.code)),'error');
-    }finally{state.googleBusy=false;}
+    }finally{
+      state.googleBusy=false;
+    }
   }
   async function claimNickname(uid,nick,avatar){
     nick=safeNick(nick);if(!validNick(nick)){setMessage('pickMsg','Ник: 3–20 символов, латиница, цифры или _','error');return false;}
@@ -535,7 +549,7 @@ body.moving :is(.map-status,.map-info-card,.map-actions button,.bottom-nav,.topb
       c.getContext('2d').drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,160,160);await setPhoto(c.toDataURL('image/jpeg',.82));toast('Фото сохранено');}
     catch(err){console.error(err);toast('Не удалось сохранить фото');}};
   $('bind').onclick=async()=>{const G=firebase.auth.GoogleAuthProvider;
-    try{if(window.Capacitor?.isNativePlatform?.()){const r=await Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();await auth.currentUser.linkWithCredential(G.credential(r.credential.idToken));}
+    try{if(window.Capacitor?.isNativePlatform?.()){const r=await window.FirebaseAuthentication.signInWithGoogle();await auth.currentUser.linkWithCredential(G.credential(r.credential.idToken));}
       else await auth.currentUser.linkWithPopup(new G());$('bind').hidden=true;toast('Google привязан');}
     catch(err){toast(err.code==='auth/credential-already-in-use'?'Этот Google уже занят другим аккаунтом':'Ошибка Google: '+(err.code||err.message),4000);}};
   // чтобы стоящий на месте не пропадал у друга через 15 минут
